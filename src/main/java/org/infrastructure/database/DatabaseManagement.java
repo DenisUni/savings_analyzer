@@ -53,20 +53,20 @@ public class DatabaseManagement {
                 ");";
 
         String SavingsCategory = "CREATE TABLE IF NOT EXISTS SavingsCategory(" +
-                "    category_id varchar primary key," +
-                "    save_id varchar not null," +
-                "    id varchar not null," +
-                "    name varchar not null," +
+                "    category_id varchar primary key CHECK(TRIM (category_id) <> '')," +
+                "    save_id varchar not null CHECK(TRIM (save_id) <> '')," +
+                "    id varchar not null CHECK(TRIM (id) <> '')," +
+                "    name varchar not null CHECK(TRIM (name) <> '')," +
                 "    percent DECIMAL(4,3) check ( percent between 0 and 1) not null," +
                 "    description TEXT," +
                 "    foreign key (save_id,id) references  SaveProfile(save_id,id)" +
                 ");";
 
         String IncomeSource = "CREATE TABLE IF NOT EXISTS IncomeSource(" +
-                "    income_id varchar primary key," +
-                "    save_id varchar not null ," +
-                "    id varchar not null ," +
-                "    name varchar not null," +
+                "    income_id varchar primary key CHECK(TRIM (income_id) <> '') ," +
+                "    save_id varchar not null CHECK(TRIM (income_id) <> '')," +
+                "    id varchar not null   CHECK(TRIM (income_id) <> '')," +
+                "    name varchar not null CHECK(TRIM (income_id) <> '')," +
                 "    amount DECIMAL (10,2) check ( Amount >= 0 )," +
                 "    description TEXT," +
                 "    active BOOLEAN not null," +
