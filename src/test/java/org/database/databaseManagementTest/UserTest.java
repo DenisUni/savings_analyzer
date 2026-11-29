@@ -67,7 +67,7 @@ public class UserTest {
 
         @DisplayName("Edge case: duplicate ID insert")
         @Test
-        void UserDuplicateInsert() throws SQLException {
+        void testUserDuplicateInsert() throws SQLException {
             DatabaseManagement.userInsert("001-001", "test_name1", "test_email1");
 
             SQLException exception = assertThrows(SQLException.class,
@@ -138,16 +138,6 @@ public class UserTest {
             assertEquals("002",users2.get(0).getId());
         }
     }
-
-
-
-
-
-
-
-
-
-
 
 
 

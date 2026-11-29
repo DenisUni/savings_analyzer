@@ -25,6 +25,16 @@ public class DatabaseManagement {
         log.info("URL {} is set ", URL);
     }
 
+    private static Connection getConnection() throws SQLException{
+
+        Connection conn = DriverManager.getConnection(URL);
+
+        try(Statement stmt = conn.createStatement()){
+            stmt.execute("PRAGMA foreign_keys = ON");
+        }
+        return conn;
+    }
+
     public static void createTables()throws SQLException{
 
         String sqlUser = "CREATE TABLE IF NOT EXISTS User(" +
@@ -34,9 +44,9 @@ public class DatabaseManagement {
 
 
         String sqlSaveProfile = "CREATE TABLE IF NOT EXISTS SaveProfile(" +
-                "    save_id varchar not null ," +
-                "    id varchar not null ," +
-                "    name varchar not null," +
+                "    save_id varchar not null CHECK(TRIM (save_id) <> '') ," +
+                "    id varchar not null CHECK(TRIM (id) <> '')," +
+                "    name varchar not null CHECK(TRIM (name) <> '')," +
                 "    savings_rate DECIMAL(4,3) check ( savings_rate between 0 and 1 ) not null," +
                 "    primary key (save_id,id)," +
                 "    FOREIGN KEY (id) references User(id)" +
@@ -63,9 +73,10 @@ public class DatabaseManagement {
                 "    foreign key (save_id,id) references  SaveProfile(save_id,id)" +
                 ");";
 
-             try (Connection conn =  DriverManager.getConnection(URL);
+             try (Connection conn =  getConnection();
                   Statement stmt = conn.createStatement()){
-                //Create new tables
+
+                 //Create new tables
                 stmt.execute(sqlUser);
                 stmt.execute(sqlSaveProfile);
                 stmt.execute(SavingsCategory);
@@ -79,7 +90,7 @@ public class DatabaseManagement {
 
         String sql = "INSERT INTO User(id, name, email) VALUES (?,?,?)";
 
-        try(Connection conn =  DriverManager.getConnection(URL);
+        try(Connection conn =  getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setString(1,id);
             pstmt.setString(2,name);
@@ -94,9 +105,9 @@ public class DatabaseManagement {
     public static ArrayList<User>  userSearch(String name, String email) throws SQLException{
         String sql = "SELECT id,name,email FROM User WHERE name = ? AND email = ?";
 
-        try(Connection conn = DriverManager.getConnection(URL);
-
+        try(Connection conn = getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
             pstmt.setString(1, name);
             pstmt.setString(2, email);
 
@@ -121,7 +132,7 @@ public class DatabaseManagement {
 
         String sql = "SELECT id,name,email FROM User WHERE name = ? AND email = ? ";
 
-        try(Connection conn = DriverManager.getConnection(URL);
+        try(Connection conn = getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, name);
@@ -153,13 +164,14 @@ public class DatabaseManagement {
 
         String sql = "INSERT INTO SaveProfile(save_id, id, name, savings_rate) VALUES (?,?,?,?)";
 
-        try(Connection conn =  DriverManager.getConnection(URL);
+        try(Connection conn =  getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setString(1,save_id);
             pstmt.setString(2,user_id);
             pstmt.setString(3,name);
             pstmt.setDouble(4,saving_rate);
             pstmt.executeUpdate();  //run the INSERT statement
+
 
             log.info("SaveProfile {} was in DB insert",save_id);
         }
@@ -169,7 +181,7 @@ public class DatabaseManagement {
 
         String sql = "SELECT save_id, id, name, savings_rate FROM SaveProfile WHERE id = ?";
 
-        try(Connection conn = DriverManager.getConnection(URL);
+        try(Connection conn = getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, user_id);
@@ -198,7 +210,7 @@ public class DatabaseManagement {
         String sql =
                 "INSERT INTO IncomeSource(income_id, save_id, id, name, amount, description, active) VALUES (?,?,?,?,?,?,?)";
 
-        try(Connection conn =  DriverManager.getConnection(URL);
+        try(Connection conn =  getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)){
             pstmt.setString(1,income_id);
             pstmt.setString(2,save_id);
@@ -220,7 +232,7 @@ public class DatabaseManagement {
 
         String sql = "SELECT income_id, save_id, id, name, amount, description, active FROM IncomeSource WHERE id = ? AND save_id = ?";
 
-        try(Connection conn = DriverManager.getConnection(URL);
+        try(Connection conn = getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, user_id);
@@ -260,7 +272,7 @@ public class DatabaseManagement {
                         "active = ?  " +
                         "WHERE id = ? AND save_id = ? AND income_id =? ";
 
-        try(Connection conn =  DriverManager.getConnection(URL);
+        try(Connection conn =  getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)){
 
             pstmt.setString(1,name);
@@ -282,7 +294,7 @@ public class DatabaseManagement {
         String sql =
                 "INSERT INTO SavingsCategory(category_id, save_id, id, name, percent, description) VALUES (?,?,?,?,?,?)";
 
-        try(Connection conn = DriverManager.getConnection(URL);
+        try(Connection conn = getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql))
         {
             pstmt.setString(1,category_id);
@@ -304,7 +316,7 @@ public class DatabaseManagement {
     {
         String sql = "SELECT category_id, save_id, id, name, percent, description FROM SavingsCategory WHERE id = ? AND save_id = ?";
 
-        try(Connection conn = DriverManager.getConnection(URL);
+        try(Connection conn = getConnection();
 
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, user_id);

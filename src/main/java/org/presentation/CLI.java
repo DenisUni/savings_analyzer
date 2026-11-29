@@ -15,11 +15,15 @@ import static org.application.UserManager.incomeSourcesSearch;
 import static org.application.UserManager.saveProfilesSearch;
 import static org.presentation.Style.*;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 
 
 public class CLI {
 
     private static final Scanner scanner = new Scanner(System.in);
+    private static final Logger log = LogManager.getLogger(CLI.class);
 
     //___________________User______________________________________
     public static void userDataInput() throws SQLException {
@@ -48,6 +52,8 @@ public class CLI {
         String email = scanner.nextLine();
 
         User user1 = UserManager.userDataSearch(name, email); //change output on a String (toSting) for CLI not an Object
+        log.info("userLogin() - User successfully logged in");
+
         success("Find!");
 
         //System.out.println(user1.toString());   //Logger
@@ -81,9 +87,11 @@ public class CLI {
 
             }
             catch (IllegalArgumentException e){
+                log.debug("startPage() - Invalid menu input", e);
                 System.out.println("Input Error: " + e.getMessage());
             }
             catch (NoSuchElementException e){
+                log.warn("startPage() - User not found ", e);
                 System.out.println("Database Error: " + e.getMessage());
             }
         }
@@ -141,6 +149,7 @@ public class CLI {
                     if (profilesList.isEmpty()) {
                         throw new IllegalStateException("Profile could not be created.");
                     }
+                    log.info("profilePage() - New profile successfully created");
                     return profilesList.get(0).getSave_id();
 
                 } else if (answer.equals("1")) {
@@ -173,10 +182,9 @@ public class CLI {
                     if (index < 0 || index >= profilesList.size()) {
                         throw new IllegalArgumentException("Profile index does not exist.");
                     }
+                    log.info("profilePage() - Profile successfully selected");
                     return profilesList.get(index).getSave_id();
                 }
-
-
 
                 throw new IllegalArgumentException("Invalid input");
             }
@@ -242,7 +250,8 @@ public class CLI {
 
         UserManager.incomeSourceCreate(user_id, save_id, name, amount, description, isActive);
 
-        success("(incomeSourceCreate) created! ");
+        log.info("incomeSourceCreate() - IncomeSource successfully created");
+        success("Created! ");
     }
 
     public static void incomeSourcesShow(String user_id, String save_id) throws SQLException {
@@ -319,15 +328,18 @@ public class CLI {
 
                     UserManager.incomeSourceUpdate(
                             name, amount, description, isActive, user_id, save_id, incomeSourceToUpdate.getIncome_id());
-                    success("Updated !");
+                    log.info("incomeSourcePage() - IncomeSource successfully updated");
+                    success("Updated!");
 
                 } else
                     throw new IllegalArgumentException("Incorrect input");
             }
             catch (NoSuchElementException e ){
+                log.warn("incomeSourcePage() - IncomeSource not found: ", e);
                 System.out.println("Error:" + e.getMessage());
             }
             catch(IllegalArgumentException e){
+                log.debug("incomeSourcePage() - Invalid input: ", e);
                 System.out.println("Input Error: " + e.getMessage());
             }
 
@@ -412,6 +424,7 @@ public class CLI {
 
     //___________________Analysis_______________________________________
     public static void basicAnalysis(String user_id, String save_id) throws SQLException, IOException {
+        log.info("basicAnalysis() - Starting financial analysis");
 
         ArrayList<Double> list = AnalysisManager.basicCalculation();
         double total_income = list.get(2);
@@ -419,7 +432,9 @@ public class CLI {
 
         int resultIncomeCheck = AnalysisManager.incomeCheck(user_id, save_id);
 
+
         if (resultIncomeCheck == 1 || resultIncomeCheck == 2) {
+            log.warn("basicAnalysis() - Predefined income does not match actual income");
             error("Please correct your predefined Incomes.");
             error("predefined: " + predefinedTotalIncome + " and your income: " + total_income);
             incomeSourcePage(user_id, save_id);
@@ -430,6 +445,7 @@ public class CLI {
             incomeSourcePage(user_id, save_id);
 
         } else if (resultIncomeCheck == 0) {
+            log.info("basicAnalysis() - Income validation successful");
             success("Your income remains the same as the amount you predefined!");
             success("predefined: " + predefinedTotalIncome + " and your income:" + total_income);
 
