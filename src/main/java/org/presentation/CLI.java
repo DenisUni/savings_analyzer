@@ -502,6 +502,7 @@ public class CLI {
                     total_saved,
                     saveProfile.getSaving_rate() * 100,
                     100 * (1 - saveProfile.getSaving_rate())
+
             );
 
         }
