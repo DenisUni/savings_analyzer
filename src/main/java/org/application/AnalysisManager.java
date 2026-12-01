@@ -2,8 +2,10 @@ package org.application;
 
 import de.siegmar.fastcsv.reader.CsvParseException;
 import org.domain.DistributionListElement;
+import org.domain.SaveProfile;
 import org.domain.SavingsCategory;
 import org.infrastructure.csv.CSVManagement;
+import org.infrastructure.database.DatabaseManagement;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -35,10 +37,10 @@ public class AnalysisManager {
         double total_income = list.get(2);
 
 
-        if (predefinedTotalIncome == total_income) {
+        if (Math.abs(predefinedTotalIncome - total_income) < 0.001) {
             return 0;
-
-        } else if (predefinedTotalIncome > total_income) {
+        }
+        else if (predefinedTotalIncome > total_income) {
             //System.out.println("Your income is less than the amount you set!");
             return 1;
 
@@ -48,21 +50,42 @@ public class AnalysisManager {
         else return -1;
 
     }
+    public static SaveProfile saveProfileClass(String user_id, String save_id) throws SQLException {
+
+        ArrayList<SaveProfile> saveProfiles =  UserManager.saveProfilesSearch(user_id);
+
+        for(SaveProfile saveProfile : saveProfiles){
+            if(saveProfile.getSave_id().equals(save_id)){
+                return saveProfile;
+            }
+        }
+
+        return null;
+    }
+
+
 
     public static ArrayList<DistributionListElement> distributionOfSavings(String user_id, String save_id)
             throws IOException, SQLException, CsvParseException{
 
         ArrayList<Double> list = basicCalculation();
+        double total_saved = list.get(0);
+        double total_expenditure = list.get(1);
         double total_income = list.get(2);
+
+        SaveProfile saveProfile = saveProfileClass(user_id,save_id);
 
         ArrayList<SavingsCategory> savingsCategories =  UserManager.savingsCategorySearch(user_id, save_id);
         ArrayList<DistributionListElement> distributionListElementList = new ArrayList<DistributionListElement>();
+
+        UserManager.saveProfilesSearch(user_id);
+
 
         for(int i = 0; i < savingsCategories.size() ; i++){
             String name = savingsCategories.get(i).getName();
 
             double percent = savingsCategories.get(i).getPercent();
-            double result = total_income * percent;
+            double result = (total_saved * saveProfile.getSaving_rate()) * percent;
 
             DistributionListElement distributionListElement = new DistributionListElement(name,result);
 

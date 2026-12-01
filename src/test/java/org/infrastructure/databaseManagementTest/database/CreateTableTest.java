@@ -1,4 +1,4 @@
-package org.database.databaseManagementTest;
+package org.infrastructure.databaseManagementTest.database;
 
 import org.infrastructure.database.DatabaseManagement;
 import org.junit.jupiter.api.AfterAll;

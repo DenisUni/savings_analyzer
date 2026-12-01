@@ -3,26 +3,26 @@ package org.domain;
 public class DistributionListElement {
 
     private String name;
-    private Double percent;
+    private Double amount;
 
-    public DistributionListElement(String name, Double percent){
+    public DistributionListElement(String name, Double amount){
         this.name = name;
-        this.percent = percent;
+        this.amount = amount;
     }
 
     public String getName() {
         return name;
     }
 
-    public Double getPercent() {
-        return percent;
+    public Double getAmount() {
+        return amount;
     }
 
     @Override
     public String toString() {
         return "DistributionListElement{" +
                 "name='" + name + '\'' +
-                ", percent=" + percent +
+                ", amount=" + amount +
                 '}';
     }
 }

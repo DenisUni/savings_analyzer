@@ -11,8 +11,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Scanner;
 
-import static org.application.UserManager.incomeSourcesSearch;
-import static org.application.UserManager.saveProfilesSearch;
+import static org.application.UserManager.*;
 import static org.presentation.Style.*;
 
 import org.apache.logging.log4j.LogManager;
@@ -424,36 +423,87 @@ public class CLI {
 
     //___________________Analysis_______________________________________
     public static void basicAnalysis(String user_id, String save_id) throws SQLException, IOException {
+
         log.info("basicAnalysis() - Starting financial analysis");
 
         ArrayList<Double> list = AnalysisManager.basicCalculation();
+        double total_saved = list.get(0);
         double total_income = list.get(2);
+        SaveProfile saveProfile = AnalysisManager.saveProfileClass(user_id,save_id);
         double predefinedTotalIncome = UserManager.total_income_calculation(user_id, save_id);
 
         int resultIncomeCheck = AnalysisManager.incomeCheck(user_id, save_id);
 
 
+
+        System.out.println();
+        System.out.println("==================================================");
+        System.out.println("              FINANCIAL ANALYSIS");
+        System.out.println("==================================================");
+
         if (resultIncomeCheck == 1 || resultIncomeCheck == 2) {
             log.warn("basicAnalysis() - Predefined income does not match actual income");
+            error("INCOME VALIDATION FAILED");
+            System.out.println("----------------------------------------------");
+            System.out.printf("Predefined income:  %.2f €%n", predefinedTotalIncome);
+            System.out.printf("Actual income:      %.2f €%n", total_income);
+            System.out.println("----------------------------------------------");
             error("Please correct your predefined Incomes.");
             error("predefined: " + predefinedTotalIncome + " and your income: " + total_income);
             incomeSourcePage(user_id, save_id);
 
         } else if (resultIncomeCheck == -1) {
+            error("INVALID INCOME");
+            System.out.println("----------------------------------------------");
+            System.out.printf("Predefined income:  %.2f €%n", predefinedTotalIncome);
+            System.out.printf("Actual income:      %.2f €%n", total_income);
+            System.out.println("----------------------------------------------");
             error("ERROR: Your income is less than zero, zero or null");
-            error("predefined: " + predefinedTotalIncome + " and your income:" + total_income);
             incomeSourcePage(user_id, save_id);
 
         } else if (resultIncomeCheck == 0) {
             log.info("basicAnalysis() - Income validation successful");
+            success("INCOME VALIDATION SUCCESSFUL");
+            System.out.println("----------------------------------------------");
+            System.out.printf("Predefined income:  %.2f €%n", predefinedTotalIncome);
+            System.out.printf("Actual income:      %.2f €%n", total_income);
+            System.out.println("----------------------------------------------");
             success("Your income remains the same as the amount you predefined!");
-            success("predefined: " + predefinedTotalIncome + " and your income:" + total_income);
 
             ArrayList<DistributionListElement> distributionListElementList = AnalysisManager.distributionOfSavings(user_id, save_id);
+            System.out.println();
+            System.out.println("========================================================");
+            success("                   SAVINGS DISTRIBUTION");
+            System.out.println("========================================================");
 
-            for (int i = 0; i < distributionListElementList.size(); i++) {
-                System.out.println(distributionListElementList.get(i).toString());
+            System.out.printf("%-30s %15s%n", "CATEGORY", "AMOUNT");
+            System.out.println("--------------------------------------------------------");
+            double total = 0;
+
+            for (DistributionListElement element : distributionListElementList) {
+
+                String name = element.getName().trim();
+                double amount = element.getAmount();
+
+                System.out.printf("%-30s %12.2f €%n", name, amount);
+
+                total += amount;
             }
+            System.out.println("--------------------------------------------------------");
+            System.out.printf("%-30s %12.2f €%n", "TOTAL", total);
+
+            System.out.println("========================================================");
+            success("                  ANALYSIS COMPLETED");
+            System.out.println("========================================================");
+
+            System.out.printf(
+                    "Of your total savings (%.2f€), %.2f%% will be distributed among your savings categories.%n" +
+                            "The remaining %.2f%% of your savings will not be allocated.%n",
+                    total_saved,
+                    saveProfile.getSaving_rate() * 100,
+                    100 * (1 - saveProfile.getSaving_rate())
+            );
+
         }
     }
 }

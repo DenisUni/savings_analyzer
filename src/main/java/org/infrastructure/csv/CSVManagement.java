@@ -1,30 +1,65 @@
 package org.infrastructure.csv;
 import de.siegmar.fastcsv.reader.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 //Source
 // https://stackbriefly.com/blog/java-csv-libraries-2026-commons-csv-fastcsv-univocity-jackson-opencsv
 // https://fastcsv.org/guides/basic/#iterative-reading-of-some-csv-data-with-a-header
 
 public class CSVManagement {
+    private static final Logger log = LogManager.getLogger(CSVManagement.class);
 
-    static String PATH = "/data/2acd89fc-66f5.csv"; //a file should be automatic detect without name
+
+    public String findCsvFile() throws IOException {
+        Path p = Paths.get("src/main/resources/data/");
+
+        try(Stream<Path> files = Files.list(p)){
+
+            List<Path> csvFile = files
+                    .filter(Files::isRegularFile)
+                    .filter(file -> file.toString().toLowerCase().endsWith(".csv"))
+                    .toList();
+
+            if(csvFile.size() == 1){
+                log.info("Exactly one CSV file was found: {}" , csvFile.get(0).getFileName());
+                String link = "/data/"+csvFile.get(0).getFileName();
+                return link;
+            } else if (csvFile.isEmpty()) {
+                log.debug("No CSV file is not exist.");
+            }
+
+            else{
+                log.debug("More than one CSV file was found.");
+            }
+        }
+
+        return "";
+    }
+
 
     public ArrayList<Double> csvReaderFunc() throws CsvParseException , IOException {
+
         double total_sum = 0.0;
         double negativ_sum = 0.0;
         double positiv_sum = 0.0;
 
         ArrayList <Double> result = new ArrayList<>();
-
+        String link = findCsvFile();
         try(CsvReader<NamedCsvRecord> csv = CsvReader.builder()
-                .ofNamedCsvRecord(readFromClasspath(PATH))){
+                .ofNamedCsvRecord(readFromClasspath(link))){
 
             for(NamedCsvRecord rec: csv) {
-                //String date = rec.getField("Bookpuk Date" );
-                //String partner = rec.getField("Partner Name");
+
                 String amount_tmp = rec.getField("Amount (EUR)");
                 if(amount_tmp == null || amount_tmp.trim().isEmpty())
                     throw new IllegalArgumentException("Amount field is empty!");
@@ -45,21 +80,14 @@ public class CSVManagement {
                 }
 
 
-                //System.out.printf("Date: %s | Partner: %s | Amount: %s %n", date,partner,amount);
             }
             result.add(total_sum);
             result.add(negativ_sum);
             result.add(positiv_sum);
 
-            //System.out.println("total_sum: "+ total_sum +" positive_sum: " + positiv_sum + " negative_sum: " + negativ_sum  );
 
         }
-        /*catch (Exception e){
-            System.out.println("(csvReaderFunc) ERROR" + e.getMessage());
-            e.printStackTrace();
 
-        }*/
-        //"Bookpuk Date" , "Partner Name" , "Amount (EUR)"
 
         return result;
     }
@@ -70,5 +98,5 @@ public class CSVManagement {
             throw new FileNotFoundException("Resource not found on classpath: " + name);
         }
         return in;
-        }
+    }
 }

@@ -1,5 +1,5 @@
 
-package org.database.databaseManagementTest;
+package org.infrastructure.databaseManagementTest.database;
 
 import org.domain.IncomeSource;
 import org.infrastructure.database.DatabaseManagement;
