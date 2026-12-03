@@ -1,0 +1,15 @@
+Bookpuk Date,Value Date,Partner Name,Type,Account Name,Amount (EUR),Original Amount,Original Currency,Exchange Rate
+2026-02-01,2026-02-01,XYZ,Debit Transfer,Hauptkonto,-1.0,,,
+2026-02-02,2026-02-02,XYZ,Credit Transfer,Hauptkonto,100.0,,,
+2026-02-02,2026-02-02,Ausgabe1245,Presentment,Hauptkonto,-60.00,60.11,EUR,1
+2026-02-02,2026-02-02,VONOVIA ,Direct Debit,Hauptkonto,500.0,,,
+2026-02-02,2026-02-02,Volkswagen Bank,Direct Debit,Hauptkonto,-25.00,,,
+2026-02-02,2026-02-02,FitX,Direct Debit,Hauptkonto,-2.00,,,
+2026-02-02,2026-02-02,XYZ,Debit Transfer,Hauptkonto,-1.00,,,
+2026-02-03,2026-02-03,EDEKA München,Presentment,Hauptkonto,-1.0,0.4,EUR,1
+2026-02-03,2026-02-03,XYZ,Debit Transfer,Hauptkonto,-1.0,,,
+2026-02-03,2026-02-03,Vatenfall,Direct Debit,Hauptkonto,-50.00,,,
+2026-02-04,2026-02-04,Netto Marken-Discount,Presentment,Hauptkonto,-9.0,9.1,EUR,1
+2026-02-04,2026-02-04,XYZ,Debit Transfer,Hauptkonto,-1.00,,,
+2026-02-05,2026-02-05,HEROKU,Presentment,Hauptkonto,-4.0,5,USD,0.85
+2026-02-06,2026-02-06,XYZ,Debit Transfer,Hauptkonto,-2.00,,,

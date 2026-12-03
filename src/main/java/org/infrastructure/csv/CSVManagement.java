@@ -19,9 +19,15 @@ import java.util.stream.Stream;
 public class CSVManagement {
     private static final Logger log = LogManager.getLogger(CSVManagement.class);
 
+    private static String PATH = "src/main/resources/data/";
+
+
+    public static void setPATH(String PATH) {
+        CSVManagement.PATH = PATH;
+    }
 
     public String findCsvFile() throws IOException {
-        Path p = Paths.get("src/main/resources/data/");
+        Path p = Paths.get(PATH);
 
         try(Stream<Path> files = Files.list(p)){
 

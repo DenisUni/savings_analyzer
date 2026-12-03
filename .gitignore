@@ -5,6 +5,7 @@ target/
 .kotlin
 
 docs/
+src/main/resources/data/
 lib/
 
 # Created by https://www.toptal.com/developers/gitignore/api/intellij

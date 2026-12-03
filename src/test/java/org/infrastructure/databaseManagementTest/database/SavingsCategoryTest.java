@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 public class SavingsCategoryTest {
 
 
-    private static final String DB_TEST_URL =
-            "src/main/java/org/infrastructure/database/test-database.db";
+    private static final String DB_TEST_URL = "src/test/resources/database/test-database.db";
+
 
     private static final String SQL_TEST_URL =
             "jdbc:sqlite:" + DB_TEST_URL;

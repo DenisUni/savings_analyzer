@@ -85,7 +85,7 @@ public class AnalysisManager {
             String name = savingsCategories.get(i).getName();
 
             double percent = savingsCategories.get(i).getPercent();
-            double result = (total_saved * saveProfile.getSaving_rate()) * percent;
+            double result = (long) (total_saved * saveProfile.getSaving_rate() * percent * 100.0) / 100.0;
 
             DistributionListElement distributionListElement = new DistributionListElement(name,result);
 

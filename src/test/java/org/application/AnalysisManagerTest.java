@@ -16,12 +16,22 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class AnalysisManagerTest {
     private static final String DB_TEST_URL =
             "src/main/java/org/infrastructure/database/test-database.db";
 
     private static final String SQL_TEST_URL =
             "jdbc:sqlite:" + DB_TEST_URL;
+
+    private static String PATH = "src/test/resources/data/";
+
+    @BeforeEach
+    void setUpCSV(){
+        CSVManagement.setPATH(PATH);
+
+    }
 
     @BeforeEach
     void setUpDB() throws SQLException {
@@ -47,7 +57,7 @@ public class AnalysisManagerTest {
 
     void setUpData() throws SQLException {
         //User
-        String userId = "002";
+        String userId = "001";
         String userName = "test_name";
         String userEmail = "test_email";
         //
@@ -97,8 +107,11 @@ public class AnalysisManagerTest {
         String saveId = "sp_001";
 
         ArrayList<DistributionListElement> distributionListElementList = AnalysisManager.distributionOfSavings(userId,saveId);
-        System.out.println(distributionListElementList.get(0).toString());
+        assertEquals( "Notgroschen",distributionListElementList.get(0).getName());
+        assertEquals( 88.60,distributionListElementList.get(0).getAmount());
 
+        assertEquals( "Tagesgeld",distributionListElementList.get(1).getName());
+        assertEquals( 132.9,distributionListElementList.get(1).getAmount());
 
     }
 
