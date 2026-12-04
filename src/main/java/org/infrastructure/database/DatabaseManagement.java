@@ -73,18 +73,18 @@ public class DatabaseManagement {
                 "    foreign key (save_id,id) references  SaveProfile(save_id,id)" +
                 ");";
 
-             try (Connection conn =  getConnection();
-                  Statement stmt = conn.createStatement()){
+        try (Connection conn =  getConnection();
+             Statement stmt = conn.createStatement()){
 
-                 //Create new tables
-                stmt.execute(sqlUser);
-                stmt.execute(sqlSaveProfile);
-                stmt.execute(SavingsCategory);
-                stmt.execute(IncomeSource);
+            //Create new tables
+            stmt.execute(sqlUser);
+            stmt.execute(sqlSaveProfile);
+            stmt.execute(SavingsCategory);
+            stmt.execute(IncomeSource);
 
-                log.info("Tables successfully created");
-            }
+            log.info("Tables successfully created");
         }
+    }
 
     public static void userInsert(String id, String name, String email) throws SQLException {
 

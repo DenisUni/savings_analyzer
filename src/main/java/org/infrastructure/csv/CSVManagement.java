@@ -2,6 +2,7 @@ package org.infrastructure.csv;
 import de.siegmar.fastcsv.reader.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.infrastructure.AppPaths;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -19,15 +20,10 @@ import java.util.stream.Stream;
 public class CSVManagement {
     private static final Logger log = LogManager.getLogger(CSVManagement.class);
 
-    private static String PATH = "src/main/resources/data/";
 
 
-    public static void setPATH(String PATH) {
-        CSVManagement.PATH = PATH;
-    }
-
-    public String findCsvFile() throws IOException {
-        Path p = Paths.get(PATH);
+    public Path findCsvFile() throws IOException {
+        Path p = AppPaths.getCSVFolder();
 
         try(Stream<Path> files = Files.list(p)){
 
@@ -37,19 +33,20 @@ public class CSVManagement {
                     .toList();
 
             if(csvFile.size() == 1){
-                log.info("Exactly one CSV file was found: {}" , csvFile.get(0).getFileName());
-                String link = "/data/"+csvFile.get(0).getFileName();
-                return link;
+                log.info("Exactly one CSV file was found: {}" , csvFile.getFirst().getFileName());
+                return csvFile.getFirst();
+
             } else if (csvFile.isEmpty()) {
-                log.debug("No CSV file is not exist.");
+                log.warn("No CSV file exists in directory: {}", p);
             }
 
             else{
-                log.debug("More than one CSV file was found.");
+                log.warn("More than one CSV file was found.");
             }
         }
 
-        return "";
+        return null;
+
     }
 
 
@@ -60,9 +57,17 @@ public class CSVManagement {
         double positiv_sum = 0.0;
 
         ArrayList <Double> result = new ArrayList<>();
-        String link = findCsvFile();
-        try(CsvReader<NamedCsvRecord> csv = CsvReader.builder()
-                .ofNamedCsvRecord(readFromClasspath(link))){
+        Path link = findCsvFile();
+
+        if (link == null) {
+            throw new FileNotFoundException(
+                    "No unique CSV file found!"
+            );
+        }
+
+        try(InputStream input = Files.newInputStream(link);
+                CsvReader<NamedCsvRecord> csv = CsvReader.builder()
+                .ofNamedCsvRecord(input)){
 
             for(NamedCsvRecord rec: csv) {
 
@@ -97,12 +102,5 @@ public class CSVManagement {
 
         return result;
     }
-    //belong to csvReaderFunc() . Don`t change.
-    InputStream readFromClasspath(final String name) throws FileNotFoundException {
-        final InputStream in = getClass().getResourceAsStream(name);
-        if (in == null) {
-            throw new FileNotFoundException("Resource not found on classpath: " + name);
-        }
-        return in;
-    }
+
 }

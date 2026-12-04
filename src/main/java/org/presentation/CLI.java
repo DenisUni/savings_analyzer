@@ -25,7 +25,7 @@ public class CLI {
     private static final Logger log = LogManager.getLogger(CLI.class);
 
     //___________________User______________________________________
-    public static void userDataInput() throws SQLException {
+    public static void userDataInput() throws SQLException, IOException {
 
         Style.header("User Create ");
 
@@ -60,7 +60,7 @@ public class CLI {
 
     }
 
-    public static String startPage() throws SQLException {
+    public static String startPage() throws SQLException, IOException {
 
         while(true){
             try{

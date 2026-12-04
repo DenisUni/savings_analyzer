@@ -4,8 +4,10 @@ import org.domain.IncomeSource;
 import org.domain.SaveProfile;
 import org.domain.SavingsCategory;
 import org.domain.User;
+import org.infrastructure.AppPaths;
 import org.infrastructure.database.DatabaseManagement;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -24,13 +26,14 @@ public class UserManager {
     }
 
     //Create object User in Database
-    public static void userSaveDatabase(User user1) throws SQLException{
+    public static void userSaveDatabase(User user1) throws SQLException, IOException {
+        AppPaths.createFolders();
         DatabaseManagement.createTables();
         DatabaseManagement.userInsert(user1.getId(), user1.getName(), user1.getEmail()); //Object created in DB
     }
 
     //Save User in DB and create class
-    public static void userCreate(String name, String email) throws SQLException{
+    public static void userCreate(String name, String email) throws SQLException, IOException {
 
         if(name == null || name.trim().isEmpty() || email == null || email.trim().isEmpty()){
             log.debug("userCreate() Invalid name: {} or email: {}",name,email);

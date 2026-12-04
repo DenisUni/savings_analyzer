@@ -25,13 +25,7 @@ public class AnalysisManagerTest {
     private static final String SQL_TEST_URL =
             "jdbc:sqlite:" + DB_TEST_URL;
 
-    private static String PATH = "src/test/resources/data/";
 
-    @BeforeEach
-    void setUpCSV(){
-        CSVManagement.setPATH(PATH);
-
-    }
 
     @BeforeEach
     void setUpDB() throws SQLException {

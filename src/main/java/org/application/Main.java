@@ -1,5 +1,6 @@
 package org.application;
 
+import org.infrastructure.AppPaths;
 import org.infrastructure.database.DatabaseManagement;
 import org.presentation.CLI;
 import org.apache.logging.log4j.*;

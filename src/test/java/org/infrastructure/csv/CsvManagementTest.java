@@ -1,5 +1,6 @@
 package org.infrastructure.csv;
 
+import org.infrastructure.AppPaths;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -9,12 +10,10 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class CsvManagementTest {
-    private static String PATH = "src/test/resources/data/";
 
     @BeforeEach
-    void setUp(){
-        CSVManagement.setPATH(PATH);
-
+    void setUp() throws IOException {
+        AppPaths.createFolders();
     }
 
     @Test
