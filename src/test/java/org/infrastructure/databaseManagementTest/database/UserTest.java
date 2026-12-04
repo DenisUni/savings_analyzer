@@ -1,6 +1,7 @@
 package org.infrastructure.databaseManagementTest.database;
 
 import org.domain.User;
+import org.infrastructure.AppPaths;
 import org.infrastructure.database.DatabaseManagement;
 import org.junit.jupiter.api.*;
 
@@ -16,20 +17,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class UserTest {
 
-    private static final String DB_TEST_URL = "src/test/resources/database/test-database.db";
-    private static final String SQL_TEST_URL = "jdbc:sqlite:"+ DB_TEST_URL;
-
-
     @BeforeEach
-    void setUp() throws SQLException {
+    void setUp() throws SQLException, IOException {
 
         //Create the test database
-        DatabaseManagement.setUrl(SQL_TEST_URL);
-
+        AppPaths.createFolders();
         DatabaseManagement.createTables();
 
         //Start with an empty database
-        try (Connection conn = DriverManager.getConnection(SQL_TEST_URL);
+        try (Connection conn = DatabaseManagement.getConnection();
              Statement stmt = conn.createStatement()) {
             stmt.executeUpdate("DELETE FROM SavingsCategory");
             stmt.executeUpdate("DELETE FROM IncomeSource");
@@ -38,11 +34,11 @@ public class UserTest {
         }
     }
 
-    @AfterAll
+    /*@AfterAll
     static void tearDown() throws SQLException, IOException
     {
         Files.delete(Paths.get(DB_TEST_URL));
-    }
+    }*/
 
 
     @Nested

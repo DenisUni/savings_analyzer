@@ -16,7 +16,8 @@ import static org.presentation.Style.*;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
+import org.infrastructure.AppPaths;
+import org.infrastructure.csv.CSVManagement;
 
 
 public class CLI {
@@ -60,8 +61,27 @@ public class CLI {
 
     }
 
-    public static String startPage() throws SQLException, IOException {
+    public static void csvUpload() throws IOException {
 
+        CSVManagement csvManagement = new CSVManagement();
+
+        while(true) {
+            System.out.println("Have you uploaded your CSV file? (y) ");
+            String answer = scanner.nextLine().trim().toLowerCase();
+            if(answer.equals("y")) {
+                if (csvManagement.findCsvFile() == null) {
+                    String s = "Please upload your one CSV File in Folder 'csv' under path " + AppPaths.getCSVFolder();
+                    warning(s);
+                    continue;
+                }
+                break;
+            }
+        }
+
+    }
+
+    public static String startPage() throws SQLException, IOException {
+        csvUpload();
         while(true){
             try{
                 logo();

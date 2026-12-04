@@ -19,34 +19,29 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class AnalysisManagerTest {
-    private static final String DB_TEST_URL =
-            "src/main/java/org/infrastructure/database/test-database.db";
-
-    private static final String SQL_TEST_URL =
-            "jdbc:sqlite:" + DB_TEST_URL;
 
 
 
     @BeforeEach
-    void setUpDB() throws SQLException {
+    void setUp() throws SQLException {
 
-        DatabaseManagement.setUrl(SQL_TEST_URL);
-
+        //Create the test database
         DatabaseManagement.createTables();
 
-        try (Connection conn = DriverManager.getConnection(SQL_TEST_URL);
+        //Start with an empty database
+        try (Connection conn = DatabaseManagement.getConnection();
              Statement stmt = conn.createStatement()) {
-
             stmt.executeUpdate("DELETE FROM SavingsCategory");
             stmt.executeUpdate("DELETE FROM IncomeSource");
             stmt.executeUpdate("DELETE FROM SaveProfile");
             stmt.executeUpdate("DELETE FROM User");
         }
     }
+    /*
     @AfterAll
     static void tearDown() throws SQLException, IOException {
         Files.deleteIfExists(Paths.get(DB_TEST_URL));
-    }
+    }*/
 
 
     void setUpData() throws SQLException {

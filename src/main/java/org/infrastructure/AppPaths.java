@@ -29,4 +29,8 @@ public final class AppPaths {
         return DATA_DIR.resolve("csv");
     }
 
+    public static Path getDBFolder(){
+        return DATA_DIR.resolve("database");
+    }
+
 }

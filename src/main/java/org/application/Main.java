@@ -19,6 +19,8 @@ public class Main {
         String save_id;
 
         try {
+            AppPaths.createFolders();
+            DatabaseManagement.createTables();
             user_id = CLI.startPage();
             save_id = CLI.profilePage(user_id);
             if(save_id == null){

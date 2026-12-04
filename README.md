@@ -77,17 +77,17 @@ Additional Maven dependencies include Jackson and JetBrains Annotations.
 
 ## 🏗️ Architecture
 
-The application follows a layered architecture inspired by separation-of-concerns principles.
-
-This approach separates user interaction, application workflows, domain models, and infrastructure-related operations.
+The application follows a layered architecture that separates user interaction,
+application workflows, domain models, and infrastructure components.
 
 | Package | Responsibility |
 |---|---|
 | `org.presentation` | Interactive terminal menus and ANSI-formatted output |
 | `org.application` | Application workflows, validation, calculations, and user/profile operations |
-| `org.domain` | Domain models and UUID-based identity values |
-| `org.infrastructure.database` | SQLite connection management, schema creation, and SQL operations |
-| `org.infrastructure.csv` | CSV file discovery, parsing, and transaction aggregation |
+| `org.domain` | Domain models and UUID-based entity identifiers |
+| `org.infrastructure.database` | SQLite connections, schema creation, and SQL operations |
+| `org.infrastructure.csv` | CSV discovery, parsing, validation, and transaction aggregation |
+| `org.infrastructure.AppPaths` | External directories for CSV files, the database, and logs |
 
 This structure keeps database operations and file processing separate from the presentation layer while allowing application services to coordinate business logic and infrastructure components.
 
@@ -97,8 +97,8 @@ This structure keeps database operations and file processing separate from the p
 ### Prerequisites
 
 - JDK 25
-- Apache Maven
 - A terminal with ANSI color support
+- No separate Maven installation: The Maven Wrapper is included
 
 ### Clone the Repository
 
@@ -106,76 +106,90 @@ This structure keeps database operations and file processing separate from the p
 git clone https://github.com/DenisUni/savings_analyzer.git
 cd savings_analyzer
 ```
-
-### Build the Project
-
-Compile the application:
-
+On Linux/macOS:
 ```bash
-mvn clean compile
+./mvnw clean compile
+./mvnw test
+./mvnw clean package
 ```
 
-Run the test suite:
+On Windows:
+```bash
+mvnw.cmd clean compile
+mvnw.cmd test
+mvnw.cmd clean package
+```
+The package step creates an executable JAR:
 
 ```bash
-mvn test
+target/savings_analyzer-1.0-SNAPSHOT.jar
 ```
 
 ### Run the Application
 
-The project does not currently configure the Maven Exec or Shade plugin.
 
-The application can therefore be started directly through an IDE such as IntelliJ IDEA.
+Run the packaged application with:
 
-**IntelliJ IDEA:**
-
-1. Open the repository as a Maven project.
-2. Configure JDK 25 in the project and module settings.
-3. Allow Maven to import the project dependencies.
-4. Navigate to `src/main/java/org/application/Main.java`.
-5. Run the `main` method.
-
-No environment variables or external database server are required.
-
-The default SQLite database file is located at:
-
-```text
-src/main/java/org/infrastructure/database/database.db
+```bash
+java -jar target/savings_analyzer-1.0-SNAPSHOT.jar
 ```
 
-Database tables are created automatically when a user is saved.
+
+No environment variables or external database server are required.
+At startup, the application creates the following directories in the user's
+home directory:
+
+```bash
+~/savings_analyzer/
+├── csv/
+├── database/
+└── logs/
+```
+
+### Runtime Data
+
+Application-specific runtime data is stored outside the project directory:
+
+```text
+~/savings_analyzer/csv/       CSV input directory
+~/savings_analyzer/database/  SQLite database directory
+~/savings_analyzer/logs/      Application log directory
+```
+
+The SQLite database is stored at:
+
+```text
+~/savings_analyzer/database/database.db
+```
+
+The database tables are created automatically when the application starts.
+
 
 ## 📊 CSV Input Format
 
-Place exactly one `.csv` file in the following directory:
+Place exactly one `.csv` file in:
 
 ```text
-src/main/resources/data/
+~/savings_analyzer/csv/
 ```
 
-The CSV reader expects a column named:
+Example
 
 ```text
-Amount (EUR)
-```
-
-Example:
-
-```csv
 Date,Description,Amount (EUR)
 2026-01-01,Salary,2500.00
 2026-01-03,Rent,-850.00
 2026-01-05,Groceries,-120.00
 2026-01-10,Additional Income,300.00
 ```
-
 The application interprets transaction amounts as follows:
 
 - Positive values represent income.
 - Negative values represent expenditure.
-- The sum of all transaction amounts represents the net transaction balance.
-
-**Note:** The CSV structure must contain the expected column name, and only one CSV file is supported per analysis.
+- Zero is included in the net total.
+- The sum of all amounts represents the net transaction balance.
+- Empty amounts and non-numeric or non-finite values are rejected.
+- No CSV file or more than one CSV file causes the application to request valid input again.
 
 ## ▶️ Usage
 
@@ -222,85 +236,30 @@ If the predefined income total and the CSV income total match within a tolerance
 
 Otherwise, the application informs the user about the mismatch and prompts them to review their configured income sources.
 
-## 💻 Code Examples
 
-### Parameterized SQLite Operations
-
-Database operations use JDBC prepared statements instead of concatenating user input into SQL queries.
-
-This separates SQL instructions from parameter values and helps prevent SQL injection.
-
-```java
-String sql =
-    "INSERT INTO IncomeSource" +
-    "(income_id, save_id, id, name, amount, description, active)" +
-    " VALUES (?,?,?,?,?,?,?)";
-
-try (Connection conn = getConnection();
-     PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-    pstmt.setString(1, income_id);
-    pstmt.setString(2, save_id);
-    pstmt.setString(3, user_id);
-    pstmt.setString(4, name);
-    pstmt.setDouble(5, amount);
-    pstmt.setString(6, description);
-    pstmt.setBoolean(7, isActive);
-
-    pstmt.executeUpdate();
-}
-```
-
-### Savings Distribution
-
-The application calculates individual category allocations by applying the profile savings rate and category percentage to the available calculation base.
-
-```java
-double result =
-    total_saved
-    * saveProfile.getSaving_rate()
-    * savingsCategory.getPercent();
-```
-
-### CSV Transaction Aggregation
-
-The application aggregates all transaction amounts and tracks positive and negative transactions separately.
-
-```java
-total_sum += amount;
-
-if (amount > 0) {
-    positiv_sum += amount;
-} else {
-    negativ_sum += amount;
-}
-```
-
-## 🗄️ Database Schema
-
-The application uses SQLite for local relational data persistence.
-
-The database stores the following entities:
-
-| Entity | Description |
-|---|---|
-| User | User account information |
-| SaveProfile | Savings profiles and associated savings rates |
-| IncomeSource | Configured income sources and their active status |
-| SavingsCategory | Savings categories and allocation percentages |
-
-The database layer uses JDBC for SQL execution and supports relational integrity through foreign keys and database constraints.
 
 ## 🧪 Testing
 
 The project uses JUnit 5 for unit and integration testing.
 
-The test suite covers database-related functionality and calculation behavior.
+The tests cover:
 
-Run all tests using:
+- CSV discovery and transaction aggregation
+- SQLite table creation
+- User and savings profile management
+- Income source operations
+- Savings category operations
+- Income validation and savings calculations
+
+Run all tests on Linux/macOS:
 
 ```bash
-mvn test
+./mvnw test
+```
+Run all tests on Windows:
+
+```bash
+mvnw.cmd test
 ```
 
 ## ⚠️ Known Limitations
@@ -329,13 +288,14 @@ Potential improvements for future versions include:
 
 ## 🎓 Technical Highlights
 
-The project demonstrates the practical application of several software development concepts:
-
-- **Software Architecture:** Separation of presentation, application, domain, and infrastructure responsibilities.
-- **Object-Oriented Programming:** Domain modeling, encapsulation, and UUID-based entity identification.
-- **Database Development:** Relational data modeling, SQLite integration, JDBC, prepared statements, and foreign key constraints.
-- **Data Processing:** CSV parsing, transaction aggregation, and validation of independent financial data sources.
-- **Business Logic:** Percentage-based savings calculations and configurable allocation strategies.
+- **Layered Architecture:** Separation of presentation, application, domain,
+  and infrastructure responsibilities.
+- **Object-Oriented Programming:** Encapsulation and UUID-based entity identification.
+- **Database Development:** SQLite integration, JDBC, prepared statements,
+  foreign keys, and constraints.
+- **CSV Processing:** File discovery, parsing, validation, and transaction aggregation.
+- **Application Paths:** Centralized external storage management through `AppPaths`.
+- **Business Logic:** Percentage-based savings calculations and configurable allocations.
+- **Build Management:** Maven Wrapper and executable JAR packaging with Maven Shade.
 - **Testing:** Unit and integration testing with JUnit 5.
-- **Logging:** Application-level logging and error handling with Log4j 2.
-- **Build Management:** Dependency management and project configuration using Maven.
+- **Logging:** Application events and errors recorded with Log4j 2.

@@ -27,8 +27,7 @@ public class UserManager {
 
     //Create object User in Database
     public static void userSaveDatabase(User user1) throws SQLException, IOException {
-        AppPaths.createFolders();
-        DatabaseManagement.createTables();
+        //DatabaseManagement.createTables();
         DatabaseManagement.userInsert(user1.getId(), user1.getName(), user1.getEmail()); //Object created in DB
     }
 

@@ -5,6 +5,7 @@ import org.domain.IncomeSource;
 import org.domain.SaveProfile;
 import org.domain.SavingsCategory;
 import org.domain.User;
+import org.infrastructure.AppPaths;
 
 
 import java.sql.*;
@@ -15,18 +16,12 @@ import java.util.ArrayList;
 public class DatabaseManagement {
 
     //connection string
-    private static String URL =
-            "jdbc:sqlite:src/main/java/org/infrastructure/database/database.db";
 
     private static final Logger log = LogManager.getLogger(DatabaseManagement.class.getName());
 
-    public static void setUrl(String url){
-        URL = url;
-        log.info("URL {} is set ", URL);
-    }
 
-    private static Connection getConnection() throws SQLException{
-
+    public static Connection getConnection() throws SQLException{
+        String URL = "jdbc:sqlite:"+ AppPaths.getDBFolder().resolve("database.db");
         Connection conn = DriverManager.getConnection(URL);
 
         try(Statement stmt = conn.createStatement()){
