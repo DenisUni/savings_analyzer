@@ -19,15 +19,10 @@ The project focuses on clean separation of responsibilities, database interactio
 - [How It Works](#-how-it-works)
 - [Technology Stack](#-technology-stack)
 - [Architecture](#️-architecture)
-- [Project Structure](#-project-structure)
 - [Installation and Setup](#-installation-and-setup)
 - [CSV Input Format](#-csv-input-format)
 - [Usage](#️-usage)
-- [Code Examples](#-code-examples)
-- [Database Schema](#-database-schema)
 - [Testing](#-testing)
-- [Known Limitations](#️-known-limitations)
-- [Future Improvements](#-future-improvements)
 - [Technical Highlights](#-technical-highlights)
 
 ## ✨ Key Features
@@ -270,7 +265,7 @@ mvnw.cmd test
 - **Database Development:** SQLite integration, JDBC, prepared statements,
   foreign keys, and constraints.
 - **CSV Processing:** File discovery, parsing, validation, and transaction aggregation.
-- **Application Paths:** Centralized external storage management through `AppPaths`.
+- **Application Paths:** Centralized external storage management.
 - **Business Logic:** Percentage-based savings calculations and configurable allocations.
 - **Build Management:** Maven Wrapper and executable JAR packaging with Maven Shade.
 - **Testing:** Unit and integration testing with JUnit 5.
