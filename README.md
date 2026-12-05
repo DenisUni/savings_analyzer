@@ -232,7 +232,7 @@ Short-term financial buffer
 
 ### Example: Analysis Result
 
-If the predefined income total and the CSV income total match within a tolerance of `0.001`, the application proceeds with the savings distribution calculation.
+If the predefined income total and the CSV income total, the application proceeds with the savings distribution calculation.
 
 Otherwise, the application informs the user about the mismatch and prompts them to review their configured income sources.
 
@@ -261,30 +261,6 @@ Run all tests on Windows:
 ```bash
 mvnw.cmd test
 ```
-
-## ⚠️ Known Limitations
-
-The current implementation has several limitations:
-
-- Only CSV files with the predefined column structure are supported.
-- Only one CSV file can be processed per analysis.
-- CSV files must be placed in the predefined resources directory.
-- The application currently provides a command-line interface rather than a graphical user interface.
-- Savings categories and their allocation percentages must be configured manually.
-- The project does not currently provide an executable JAR through Maven packaging.
-
-## 🚀 Future Improvements
-
-Potential improvements for future versions include:
-
-- Support for configurable CSV formats and additional bank statement formats.
-- Automated detection and handling of recurring income.
-- Historical financial analysis and reporting.
-- Improved validation of savings allocation percentages.
-- A graphical user interface or REST API.
-- Additional savings allocation strategies.
-- Executable JAR packaging and simplified application distribution.
-- More comprehensive automated test coverage.
 
 ## 🎓 Technical Highlights
 
